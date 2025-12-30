@@ -1,48 +1,63 @@
-#!/usr/bin/env python3
-"""Basit XORShift tabanlı rastgele sayı üreteci."""
-
-from __future__ import annotations
-
-import argparse
 import time
 
+class SimpleCollatzPRNG:
+    """
+    Collatz (3x + 1) kuralını temel alan
+    sözde rastgele sayı üreteci (PRNG).
 
-class XORShift32:
-    """Deterministik ve hafif bir 32-bit XORShift RNG."""
+    Amaç:
+    - Deterministik bir matematiksel kuraldan
+      rastgeleye benzer bir sayı dizisi üretmek
+    """
 
-    def __init__(self, seed: int | None = None):
-        seed = seed if seed is not None else time.time_ns()
-        self.state = seed & 0xFFFFFFFF
-        if self.state == 0:
-            self.state = 0xA5A5A5A5  # XORShift sıfır durumunda kilitlenir; kaçın.
+    def __init__(self, seed=None):
+        """
+        Başlangıç değeri (seed) belirlenir.
+        Seed verilmezse zaman bilgisi kullanılır.
+        """
+        if seed is None:
+            self.value = int(time.time_ns())
+            if self.value == 0:
+                self.value = 98765
+        else:
+            self.value = seed
 
-    def next_u32(self) -> int:
-        x = self.state
-        x ^= (x << 13) & 0xFFFFFFFF
-        x ^= x >> 17
-        x ^= (x << 5) & 0xFFFFFFFF
-        self.state = x & 0xFFFFFFFF
-        return self.state
+    def step(self):
+        """
+        Collatz dönüşümünün tek adımı uygulanır.
+        """
+        if self.value % 2 == 0:
+            self.value //= 2
+        else:
+            self.value = self.value * 3 + 1
 
-    def random(self) -> float:
-        return self.next_u32() / 0xFFFFFFFF
+        # 1 değerine düşüldüğünde dizi 4-2-1 döngüsüne girer.
+        # Bu durumu engellemek için yeniden karıştırma yapılır.
+        if self.value == 1:
+            self.value = int(time.time_ns()) & 0xFFFFFFFF
 
+        return self.value
 
-def generate(count: int, seed: int | None = None) -> list[int]:
-    rng = XORShift32(seed)
-    return [rng.next_u32() for _ in range(count)]
-
-
-def main():
-    parser = argparse.ArgumentParser(description="XORShift RNG ile rastgele sayı üretir.")
-    parser.add_argument("-n", "--count", type=int, default=10, help="Üretilecek sayı adedi.")
-    parser.add_argument("-s", "--seed", type=int, help="İsteğe bağlı tohum.")
-    args = parser.parse_args()
-
-    numbers = generate(args.count, args.seed)
-    for i, value in enumerate(numbers, 1):
-        print(f"{i:02d}: {value}")
+    def generate(self, low, high):
+        """
+        Üretilen değeri verilen aralığa indirger.
+        """
+        raw = self.step()
+        return low + (raw % (high - low + 1))
 
 
+# ------------------ ANA PROGRAM ------------------
 if __name__ == "__main__":
-    main()
+    generator = SimpleCollatzPRNG()
+
+    print("Başlangıç Seed Değeri:", generator.value)
+    print("Collatz tabanlı 200 adet sözde rastgele sayı (0-100 arası):")
+
+    numbers = []
+    for _ in range(200):
+        numbers.append(generator.generate(0, 100))
+
+    # İlk 10 sayı gösterilir
+    print("İlk 10 sayı:")
+    print(numbers[:10])
+    print("...")

@@ -6,16 +6,17 @@
 - Python 3.10+ (ek bağımlılık yok)
 
 ## Kullanım
+- Varsayılan (10 sayı): `python main.py`
 - Belirli adet üret: `python main.py -n 10`
 - Tohumlu üretim: `python main.py -n 5 -s 12345`
 
 Örnek çıktı:
 ```
-01: 2558090608
-02:  855614562
-03:  506478306
-04:  725437161
-05: 2252137481
+01: 3336926330
+02: 1697253807
+03: 2816511904
+04: 1955480042
+05:  718842323
 ```
 
 ## Algoritma (kısa)
