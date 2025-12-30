@@ -1,25 +1,28 @@
-# XORShift Rastgele Sayı Üreteci
+# Collatz Tabanlı Sözde Rastgele Sayı Üreteci
 
-`main.py`, hafif bir 32-bit XORShift RNG ile rastgele tamsayılar üretir. İsteğe bağlı tohum (seed) verilirse tekrarlanabilir, verilmezse sistem zamanı kullanılır.
+`main.py`, Collatz (3x + 1) dönüşümünü kullanarak sözde rastgele sayılar üretir. Başlangıç değeri (seed) verilmezse nanosecond seviyesinde sistem zamanı kullanılır.
 
 ## Gereksinim
 - Python 3.10+ (ek bağımlılık yok)
 
 ## Kullanım
-- Varsayılan (10 sayı): `python main.py`
-- Belirli adet üret: `python main.py -n 10`
-- Tohumlu üretim: `python main.py -n 5 -s 12345`
+- Varsayılan akış: `python main.py`
+  - Başlangıç seed değeri ekrana yazılır.
+  - 0-100 arası 200 sayı üretilir; ilk 10 tanesi gösterilir.
+- Farklı aralık veya adet için `SimpleCollatzPRNG.generate(low, high)` çağrısını ve döngü sayısını kod içinde güncelleyin.
 
 Örnek çıktı:
 ```
-01: 3336926330
-02: 1697253807
-03: 2816511904
-04: 1955480042
-05:  718842323
+Başlangıç Seed Değeri: 1716998470192828600
+Collatz tabanlı 200 adet sözde rastgele sayı (0-100 arası):
+İlk 10 sayı:
+[57, 86, 22, 40, 54, 82, 93, 15, 91, 61]
+...
 ```
 
-## Algoritma (kısa)
-- XORShift32 kullanır: x ^= x << 13; x ^= x >> 17; x ^= x << 5.
-- İç durum 0 olursa kilitlenmesin diye 0xA5A5A5A5 ile başlatılır.
-- `random()` 0-1 arası kayan nokta verir; komut satırı sadece 32-bit tamsayıyı listeler.
+## Algoritma Özeti
+- Collatz adımı: değer çiftse 2'ye bölünür, tekse 3x+1 uygulanır.
+- Değer 1'e düşerse 4-2-1 döngüsünde takılmamak için sistem zamanından yeni bir karıştırma yapılır.
+- Üretilen ham değer, `generate(low, high)` ile hedef aralığa mod alınarak indirgenir.
+
+> Kriptografik amaçlarla uygun değildir; deterministik bir PRNG'dir.
